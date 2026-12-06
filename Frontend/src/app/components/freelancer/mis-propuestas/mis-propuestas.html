@@ -48,6 +48,9 @@
           <p class="fw-medium small mb-1" style="color:#cde0f0;">{{ p.titulo_proyecto }}</p>
           <small style="color:#6e8fa8;">Propuse: ${{ p.monto_propuesto }} · {{ p.fecha_propuesta | date:'dd MMM yyyy' }}</small><br>
           <small style="color:#6e8fa8;">Mensaje enviado: {{ p.mensaje }}</small>
+          @if (p.estado === 'rechazada') {
+            <br><small style="color:#cde0f0;">Motivo del rechazo: {{ p.motivo_rechazo || 'Se aceptó otra propuesta para este proyecto' }}</small>
+          }
         </div>
         <div class="text-end">
           <span class="badge rounded-pill d-block mb-2" [style.background-color]="claseBadge(p.estado).bg" [style.color]="claseBadge(p.estado).color">{{ p.estado }}</span>

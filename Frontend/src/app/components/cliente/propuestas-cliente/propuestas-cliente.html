@@ -85,6 +85,9 @@
             @if (verTodas() && p.titulo_proyecto) {
               <br><small style="color:#5DCAA5;">Proyecto: {{ p.titulo_proyecto }}</small>
             }
+            @if (p.estado === 'rechazada') {
+              <br><small style="color:#9fbcae;">Motivo: {{ p.motivo_rechazo || 'Se aceptó otra propuesta para este proyecto' }}</small>
+            }
           </div>
         </div>
         <div class="text-end" style="min-width:170px;">
@@ -101,6 +104,33 @@
             }
             <button class="btn btn-sm btn-outline-secondary" (click)="verPerfil(p.id_freelancer)">Ver perfil</button>
           </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- SC-002: modal para indicar el motivo del rechazo -->
+  @if (propuestaARechazar(); as pr) {
+    <div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center animate__animated animate__fadeIn"
+         style="background-color:rgba(0,0,0,.6);z-index:1050;" (click)="cancelarRechazo()">
+      <div class="rounded-3 p-4" style="background-color:#0f2018;border:1px solid #1c3c2d;max-width:520px;width:90%;" (click)="$event.stopPropagation()">
+        <p class="fw-medium mb-1" style="color:#cce8d8;">Rechazar propuesta de {{ pr.nombre_freelancer }}</p>
+        <small style="color:#6e9e85;">El freelancer podrá ver este motivo en «Mis propuestas».</small>
+
+        <label for="motivoRechazo" class="form-label small mt-3 mb-1" style="color:#cce8d8;">Motivo del rechazo</label>
+        <textarea id="motivoRechazo" class="form-control form-control-sm" rows="4" [maxlength]="MOTIVO_MAX"
+                  [formControl]="motivoRechazo" placeholder="Ej.: El presupuesto no se ajusta al alcance del proyecto"></textarea>
+        <div class="d-flex justify-content-between mt-1">
+          <small class="text-danger">
+            @if (motivoRechazo.touched && motivoRechazo.invalid) { Escribe un motivo de {{ MOTIVO_MIN }} a {{ MOTIVO_MAX }} caracteres. }
+          </small>
+          <small style="color:#6e9e85;">{{ motivoRechazo.value.length }}/{{ MOTIVO_MAX }}</small>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelarRechazo()">Cancelar</button>
+          <button type="button" class="btn btn-sm btn-danger"
+                  [disabled]="procesando() === pr.id_propuesta" (click)="confirmarRechazo()">Rechazar propuesta</button>
         </div>
       </div>
     </div>
