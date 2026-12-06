@@ -8,5 +8,5 @@ export class PropuestaRepository {
   async listarPorFreelancer(_id_freelancer) { noImplementado(P, 'listarPorFreelancer'); }
   async crear(_datos) { noImplementado(P, 'crear'); }
   async eliminar(_id_propuesta, _id_freelancer) { noImplementado(P, 'eliminar'); }   // retirar
-  async rechazar(_id_propuesta, _id_cliente) { noImplementado(P, 'rechazar'); }
+  async rechazar(_id_propuesta, _id_cliente, _motivo_rechazo) { noImplementado(P, 'rechazar'); }
 }

@@ -3,7 +3,8 @@ import { PropuestaRepository } from '../../domain/ports/propuesta-repository.js'
 const COLUMNAS_PROPUESTA = [
   'pr.id_propuesta AS id_propuesta', 'pr.id_proyecto AS id_proyecto', 'pr.id_freelancer AS id_freelancer',
   'pr.mensaje AS mensaje', 'pr.monto_propuesto AS monto_propuesto',
-  'pr.fecha_propuesta AS fecha_propuesta', 'pr.estado AS estado'
+  'pr.fecha_propuesta AS fecha_propuesta', 'pr.estado AS estado',
+  'pr.motivo_rechazo AS motivo_rechazo'   // SC-002
 ];
 
 export class TypeOrmPropuestaRepository extends PropuestaRepository {
@@ -59,9 +60,9 @@ export class TypeOrmPropuestaRepository extends PropuestaRepository {
     return fila;
   }
 
-  // Rechazar: solo si el proyecto es del cliente y la propuesta sigue pendiente (una sola sentencia)
-    // Rechazar: solo si el proyecto es del cliente y la propuesta sigue pendiente
-  async rechazar(id_propuesta, id_cliente) {
+  // Rechazar: solo si el proyecto es del cliente y la propuesta sigue pendiente.
+  // SC-002: guarda también el motivo indicado por el cliente.
+  async rechazar(id_propuesta, id_cliente, motivo_rechazo) {
     // 1) la propuesta debe pertenecer a un proyecto de este cliente
     const esDelCliente = await this.repo
       .createQueryBuilder('pr')
@@ -71,7 +72,7 @@ export class TypeOrmPropuestaRepository extends PropuestaRepository {
     if (!esDelCliente) return undefined;
 
     // 2) el UPDATE solo afecta a la fila si sigue pendiente (así no se rechaza dos veces)
-    const r = await this.repo.update({ id_propuesta, estado: 'pendiente' }, { estado: 'rechazada' });
+    const r = await this.repo.update({ id_propuesta, estado: 'pendiente' }, { estado: 'rechazada', motivo_rechazo });
     if (!r.affected) return undefined;
 
     return this.repo.findOneBy({ id_propuesta });

@@ -11,7 +11,8 @@ export const PropuestaSchema = new EntitySchema({
     mensaje: { type: 'text' },
     monto_propuesto: { type: 'numeric', transformer: numericTransformer },
     fecha_propuesta: { type: 'timestamp', default: () => 'CURRENT_TIMESTAMP' },
-    estado: { type: 'varchar', length: 20, default: 'pendiente' }
+    estado: { type: 'varchar', length: 20, default: 'pendiente' },
+    motivo_rechazo: { type: 'varchar', length: 300, nullable: true }   // SC-002
   },
   relations: {
     proyecto: { type: 'many-to-one', target: 'Proyecto', joinColumn: { name: 'id_proyecto' } },

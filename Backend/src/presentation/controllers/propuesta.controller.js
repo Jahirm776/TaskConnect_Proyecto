@@ -31,7 +31,7 @@ export class PropuestaController {
   };
 
   rechazar = async (req, res) => {
-    const propuesta = await this.casos.rechazarPropuesta.execute(req.usuario.id_cliente, Number(req.params.id));
+    const propuesta = await this.casos.rechazarPropuesta.execute(req.usuario.id_cliente, Number(req.params.id), req.body);
     res.json({ mensaje: 'Propuesta rechazada correctamente', propuesta });
   };
 }
