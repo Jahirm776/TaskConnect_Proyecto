@@ -1,12 +1,13 @@
 {
     "name": "taskconnect-api",
-    "version": "1.0.9",
+    "version": "1.2.0",
     "description": "API REST de TaskConnect (Express + PostgreSQL)",
     "main": "src/app.js",
     "type": "module",
             "scripts": {
         "dev": "nodemon src/server.js",
-        "start": "node src/server.js"
+        "start": "node src/server.js",
+        "test": "node --test"
     },
     "keywords": [],
     "author": "",

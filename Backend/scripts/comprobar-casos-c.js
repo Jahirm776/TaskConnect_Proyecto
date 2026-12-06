@@ -30,7 +30,7 @@ const proyectoRepository = {
 const propuestaRepository = {
   crear: async (d) => ({ id_propuesta: 80, ...d, estado: 'pendiente' }),
   eliminar: async (id, idFreelancer) => (id === 1 && idFreelancer === 4 ? { id_propuesta: 1 } : undefined),
-  rechazar: async (id, idCliente) => (id === 1 && idCliente === 7 ? { id_propuesta: 1, estado: 'rechazada' } : undefined),
+  rechazar: async (id, idCliente, motivo) => (id === 1 && idCliente === 7 ? { id_propuesta: 1, estado: 'rechazada', motivo_rechazo: motivo } : undefined),
   listarPorProyecto: async (id) => [{ id_propuesta: 1, id_proyecto: id }]
 };
 
@@ -107,6 +107,8 @@ await probar('enviar válida (OK)', () => enviar.execute(4, propOk));
 
 await probar('retirar ajena (404)', () => new RetirarPropuesta(propuestaRepository).execute(5, 1));
 await probar('retirar propia (OK)', () => new RetirarPropuesta(propuestaRepository).execute(4, 1));
-await probar('rechazar de otro cliente (404)', () => new RechazarPropuesta(propuestaRepository).execute(8, 1));
-await probar('rechazar propia (OK)', () => new RechazarPropuesta(propuestaRepository).execute(7, 1));
+const motivoOk = { motivo_rechazo: 'El presupuesto propuesto no se ajusta al alcance' };   // SC-002
+await probar('rechazar sin motivo (400)', () => new RechazarPropuesta(propuestaRepository).execute(7, 1, {}));
+await probar('rechazar de otro cliente (404)', () => new RechazarPropuesta(propuestaRepository).execute(8, 1, motivoOk));
+await probar('rechazar propia (OK)', () => new RechazarPropuesta(propuestaRepository).execute(7, 1, motivoOk));
 await probar('listar propuestas del proyecto (OK)', () => new ListarPropuestasDeProyecto(propuestaRepository).execute(1));

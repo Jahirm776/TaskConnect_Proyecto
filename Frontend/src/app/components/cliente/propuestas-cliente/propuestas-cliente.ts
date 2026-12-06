@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ProyectoService } from '../../../core/services/proyecto.service';
 import { PropuestaService } from '../../../core/services/propuesta.service';
 import { ContratoService } from '../../../core/services/contrato.service';
@@ -57,6 +57,16 @@ export class PropuestasCliente implements OnInit {
   conteoRechazadas = computed(() => this.propuestas().filter(p => p.estado === 'rechazada').length);
 
   filtroProyecto = new FormControl<number | null>(null);
+
+  /** SC-002: modal para escribir el motivo de rechazo (10 a 300 caracteres) */
+  readonly MOTIVO_MIN = 10;
+  readonly MOTIVO_MAX = 300;
+  propuestaARechazar = signal<Propuesta | null>(null);
+  motivoRechazo = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(300), (c) =>
+      c.value.trim().length >= 10 ? null : { motivoCorto: true }]
+  });
 
   ngOnInit(): void {
     this.filtroProyecto.valueChanges.subscribe(id => {
@@ -128,17 +138,28 @@ export class PropuestasCliente implements OnInit {
       }
     });
   }
-  // Rechazar propuesta
-  async rechazar(p: Propuesta): Promise<void> {
-    const ok = await this.dialogo.confirmar(
-      `¿Rechazar la propuesta de ${p.nombre_freelancer}?`,
-      { titulo: 'Rechazar propuesta', textoConfirmar: 'Sí, rechazar' }
-    );
-    if (!ok) return;
-  
+  // Rechazar propuesta (SC-002): abre el modal para pedir el motivo
+  rechazar(p: Propuesta): void {
+    this.motivoRechazo.reset('');
+    this.propuestaARechazar.set(p);
+  }
+
+  cancelarRechazo(): void {
+    this.propuestaARechazar.set(null);
+  }
+
+  confirmarRechazo(): void {
+    const p = this.propuestaARechazar();
+    if (!p) return;
+    if (this.motivoRechazo.invalid) {
+      this.motivoRechazo.markAsTouched();
+      return;
+    }
+
     this.procesando.set(p.id_propuesta);
-    this.propuestaSrv.rechazar(p.id_propuesta).subscribe({
+    this.propuestaSrv.rechazar(p.id_propuesta, this.motivoRechazo.value.trim()).subscribe({
       next: () => {
+        this.propuestaARechazar.set(null);
         if (this.verTodas()) this.verTodasLasPropuestas();
         else this.cargarPropuestas(p.id_proyecto);
         this.procesando.set(null);

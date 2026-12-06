@@ -23,8 +23,8 @@ export class PropuestaService {
   retirar(id: number) {
     return this.http.delete(`${this.baseUrl}/${id}`);
   }
-  // Rechazo de propuesta enviada por el freelancer
-  rechazar(id: number) {
-  return this.http.patch<{ propuesta: Propuesta }>(`${this.baseUrl}/${id}/rechazar`, {});
+  // Rechazo de propuesta enviada por el freelancer (SC-002: motivo obligatorio)
+  rechazar(id: number, motivo_rechazo: string) {
+    return this.http.patch<{ propuesta: Propuesta }>(`${this.baseUrl}/${id}/rechazar`, { motivo_rechazo });
   }
 }

@@ -224,10 +224,11 @@ try {
   const B = await crearProyecto('B');
   creados.proyectoB = B;
   const propuestaB = await enviarPropuesta(B, 80, 'freelancer envía propuesta a B');
-  await paso('cliente rechaza la propuesta', 'PATCH', `/api/propuestas/${propuestaB}/rechazar`, {
-    token: TC, verificar: (b) => esperar(b.propuesta.estado === 'rechazada', `estado=${b.propuesta.estado}`)
+  await paso('rechazar sin motivo (400, SC-002)', 'PATCH', `/api/propuestas/${propuestaB}/rechazar`, { token: TC, cuerpo: {}, esperado: 400 });
+  await paso('cliente rechaza la propuesta con motivo', 'PATCH', `/api/propuestas/${propuestaB}/rechazar`, {
+    token: TC, cuerpo: { motivo_rechazo: 'Se eligió un perfil con más experiencia' }, verificar: (b) => esperar(b.propuesta.estado === 'rechazada', `estado=${b.propuesta.estado}`)
   });
-  await paso('rechazarla otra vez (404, ya no está pendiente)', 'PATCH', `/api/propuestas/${propuestaB}/rechazar`, { token: TC, esperado: 404 });
+  await paso('rechazarla otra vez (404, ya no está pendiente)', 'PATCH', `/api/propuestas/${propuestaB}/rechazar`, { token: TC, cuerpo: { motivo_rechazo: 'Se eligió un perfil con más experiencia' }, esperado: 404 });
   await paso('cliente cancela el proyecto B (transacción)', 'PATCH', `/api/proyectos/${B}/cancelar`, {
     token: TC, verificar: (b) => esperar(b.proyecto.estado === 'cancelado', `estado=${b.proyecto.estado}`)
   });

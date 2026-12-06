@@ -12,4 +12,6 @@ export interface Propuesta {
   fecha_propuesta: string;
   estado: EstadoPropuesta;
   presupuesto_proyecto?: number;
+  /** SC-002: motivo indicado por el cliente al rechazar (null si fue rechazo automático) */
+  motivo_rechazo?: string | null;
 }

@@ -161,6 +161,12 @@ Los scripts SQL se encuentran documentados en el proyecto y deben ejecutarse **e
 1. `taskconnect_schema.sql` — crea todas las tablas, restricciones (`PRIMARY KEY`, `FOREIGN KEY`, `CHECK`, `UNIQUE`) y el trigger de cálculo de comisión.
 2. `TASKCONNECT_SQL_FUNCIONES_Y_TRIGGERS.sql` — agrega el resto de funciones y triggers de negocio (validaciones de estado, cascadas, auditoría, reputación, etc.), incluida la tabla `auditoria`.
 
+**Migraciones** (a partir de la versión 1.2.0). Se guardan en `Backend/database/` con el formato `NNN_descripcion.sql` y se ejecutan en orden, después de los dos scripts anteriores y tras respaldar la base de datos:
+
+| Archivo | Versión | Solicitud | Cambio |
+|---|---|---|---|
+| `001_motivo_rechazo_propuesta.sql` | 1.2.0 | SC-002 | Columna `motivo_rechazo` en `propuesta` |
+
 
 ## Autenticación (2FA)
 
@@ -192,6 +198,12 @@ cd frontend
 ng serve
 ```
 La aplicación web estará disponible por defecto en `http://localhost:4200/`.
+
+**Pruebas automatizadas del backend** (no requieren base de datos):
+```bash
+cd Backend
+npm test
+```
 
 ## Despliegue
 
@@ -225,6 +237,15 @@ Para mantener un historial limpio y un código funcional:
    Una vez aceptado, vuelves a tu terminal, cambias a main y actualizas:
    `git checkout main`
    `git pull origin main`
+
+## Historial de versiones
+
+| Versión | Etiqueta | Cambio principal |
+|---|---|---|
+| 1.1.0 | `v1.1.0` | Backend migrado a arquitectura hexagonal (PR #25). Línea base LB-5. |
+| 1.2.0 | `v1.2.0` | SC-002 (issue #1): motivo obligatorio al rechazar una propuesta (RF-011), migración 001 y pruebas automatizadas CP-18. Línea base LB-6. |
+
+Las solicitudes de cambio se registran como issues con la etiqueta «solicitud de cambio» (SC-002: issue #1).
 
 ## Equipo
 
